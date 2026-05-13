@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAMERS - XO Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Rajdhani:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    background: #0a0a0f;
+    font-family: 'Rajdhani', sans-serif;
+    color: #e0e0ff;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #0d0d1a 0%, #1a0a2e 50%, #0d0d1a 100%);
+    border-bottom: 1px solid #7c3aed44;
+    padding: 16px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: repeating-linear-gradient(90deg, transparent, transparent 40px, #7c3aed08 40px, #7c3aed08 41px);
+  }
+
+  .logo-icon {
+    width: 44px; height: 44px;
+    background: linear-gradient(135deg, #7c3aed, #a855f7);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    box-shadow: 0 0 20px #7c3aed66;
+    position: relative; z-index: 1;
+  }
+
+  .logo-text {
+    font-family: 'Orbitron', monospace;
+    font-size: 26px;
+    font-weight: 900;
+    color: #fff;
+    letter-spacing: 4px;
+    text-shadow: 0 0 20px #a855f7;
+    position: relative; z-index: 1;
+  }
+
+  .logo-text span { color: #a855f7; }
+
+  .tagline {
+    margin-left: auto;
+    font-size: 11px;
+    color: #7c3aed;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    position: relative; z-index: 1;
+  }
+
+  .game-container {
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 24px 16px 100px;
+  }
+
+  .game-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 20px;
+    color: #a855f7;
+    letter-spacing: 3px;
+    text-align: center;
+    margin-bottom: 16px;
+    text-shadow: 0 0 10px #a855f766;
+  }
+
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #111128;
+    border: 1px solid #7c3aed33;
+    border-radius: 10px;
+    padding: 10px 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .player-tag {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .player-x { color: #38bdf8; }
+  .player-o { color: #f472b6; }
+
+  .player-symbol {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 900;
+  }
+
+  .sym-x { background: #38bdf820; border: 1px solid #38bdf8; color: #38bdf8; }
+  .sym-o { background: #f472b620; border: 1px solid #f472b6; color: #f472b6; }
+
+  .score-board { display: flex; gap: 8px; }
+
+  .score-pill {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  .score-x { background: #38bdf815; color: #38bdf8; border: 1px solid #38bdf833; }
+  .score-draw { background: #ffffff10; color: #888; border: 1px solid #ffffff20; }
+  .score-o { background: #f472b615; color: #f472b6; border: 1px solid #f472b633; }
+
+  .turn-indicator {
+    text-align: center;
+    margin-bottom: 16px;
+    font-size: 14px;
+    letter-spacing: 1px;
+    color: #aaa;
+    height: 22px;
+  }
+
+  .turn-indicator .highlight {
+    font-weight: 700;
+    font-family: 'Orbitron', monospace;
+  }
+
+  .turn-x { color: #38bdf8; }
+  .turn-o { color: #f472b6; }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  .cell {
+    aspect-ratio: 1;
+    background: #111128;
+    border: 1px solid #7c3aed33;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: 'Orbitron', monospace;
+    font-size: 40px;
+    font-weight: 900;
+    transition: all 0.15s;
+  }
+
+  .cell:hover:not(.taken) {
+    background: #1a1a3a;
+    border-color: #7c3aed77;
+    transform: scale(1.02);
+  }
+
+  .cell.taken { cursor: default; }
+
+  .cell.x-cell {
+    color: #38bdf8;
+    border-color: #38bdf844;
+    background: #38bdf808;
+    text-shadow: 0 0 12px #38bdf8;
+  }
+
+  .cell.o-cell {
+    color: #f472b6;
+    border-color: #f472b644;
+    background: #f472b608;
+    text-shadow: 0 0 12px #f472b6;
+  }
+
+  .cell.win-cell { animation: pulse 0.6s ease-in-out infinite alternate; }
+
+  .cell.win-cell.x-cell {
+    background: #38bdf820;
+    border-color: #38bdf8;
+    box-shadow: inset 0 0 16px #38bdf830, 0 0 12px #38bdf844;
+  }
+
+  .cell.win-cell.o-cell {
+    background: #f472b620;
+    border-color: #f472b6;
+    box-shadow: inset 0 0 16px #f472b630, 0 0 12px #f472b644;
+  }
+
+  @keyframes pulse {
+    from { transform: scale(1); }
+    to { transform: scale(1.04); }
+  }
+
+  @keyframes popIn {
+    0% { transform: scale(0.3) rotate(-20deg); opacity: 0; }
+    70% { transform: scale(1.1) rotate(5deg); }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .cell-content {
+    display: inline-block;
+    animation: popIn 0.25s ease-out;
+  }
+
+  .result-banner {
+    text-align: center;
+    padding: 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    display: none;
+  }
+
+  .result-banner.show { display: block; }
+
+  .result-win-x {
+    background: #38bdf815;
+    border: 1px solid #38bdf8;
+    color: #38bdf8;
+    text-shadow: 0 0 10px #38bdf8;
+    box-shadow: 0 0 20px #38bdf820;
+  }
+
+  .result-win-o {
+    background: #f472b615;
+    border: 1px solid #f472b6;
+    color: #f472b6;
+    text-shadow: 0 0 10px #f472b6;
+    box-shadow: 0 0 20px #f472b620;
+  }
+
+  .result-draw {
+    background: #ffffff08;
+    border: 1px solid #555;
+    color: #aaa;
+  }
+
+  .btn-row { display: flex; gap: 10px; }
+
+  .btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid;
+    cursor: pointer;
+    font-family: 'Orbitron', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    transition: all 0.15s;
+    background: transparent;
+  }
+
+  .btn:hover { transform: translateY(-1px); filter: brightness(1.2); }
+  .btn:active { transform: translateY(0) scale(0.98); }
+
+  .btn-new { border-color: #7c3aed; color: #a855f7; }
+  .btn-new:hover { background: #7c3aed15; box-shadow: 0 0 12px #7c3aed33; }
+
+  .btn-reset { border-color: #444; color: #888; }
+  .btn-reset:hover { background: #ffffff08; border-color: #666; color: #aaa; }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: #0d0d1a;
+    border-top: 1px solid #7c3aed22;
+    display: flex;
+    padding: 8px 0 12px;
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #555;
+    cursor: pointer;
+    transition: color 0.15s;
+    padding: 4px 0;
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    border: none;
+    background: none;
+  }
+
+  .nav-item.active { color: #a855f7; }
+  .nav-item svg { width: 22px; height: 22px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-icon">🎮</div>
+  <div class="logo-text">GAM<span>ERS</span></div>
+  <div class="tagline">play zone</div>
+</div>
+
+<div class="game-container">
+  <div class="game-title">X — O</div>
+
+  <div class="status-bar">
+    <div class="player-tag player-x">
+      <div class="player-symbol sym-x">X</div>
+      <span>Player 1</span>
+    </div>
+    <div class="score-board">
+      <div class="score-pill score-x" id="scoreX">X: 0</div>
+      <div class="score-pill score-draw" id="scoreDraw">—: 0</div>
+      <div class="score-pill score-o" id="scoreO">O: 0</div>
+    </div>
+    <div class="player-tag player-o">
+      <span>Player 2</span>
+      <div class="player-symbol sym-o">O</div>
+    </div>
+  </div>
+
+  <div class="turn-indicator" id="turnMsg">
+    دور <span class="highlight turn-x">X</span>
+  </div>
+
+  <div class="board" id="board">
+    <div class="cell" onclick="play(0)"><span class="cell-content" id="c0"></span></div>
+    <div class="cell" onclick="play(1)"><span class="cell-content" id="c1"></span></div>
+    <div class="cell" onclick="play(2)"><span class="cell-content" id="c2"></span></div>
+    <div class="cell" onclick="play(3)"><span class="cell-content" id="c3"></span></div>
+    <div class="cell" onclick="play(4)"><span class="cell-content" id="c4"></span></div>
+    <div class="cell" onclick="play(5)"><span class="cell-content" id="c5"></span></div>
+    <div class="cell" onclick="play(6)"><span class="cell-content" id="c6"></span></div>
+    <div class="cell" onclick="play(7)"><span class="cell-content" id="c7"></span></div>
+    <div class="cell" onclick="play(8)"><span class="cell-content" id="c8"></span></div>
+  </div>
+
+  <div class="result-banner" id="resultBanner"></div>
+
+  <div class="btn-row">
+    <button class="btn btn-new" onclick="newGame()">جولة جديدة</button>
+    <button class="btn btn-reset" onclick="resetAll()">إعادة الكل</button>
+  </div>
+</div>
+
+<div class="bottom-nav">
+  <button class="nav-item active">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+    GAMES
+  </button>
+  <button class="nav-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+    RANKS
+  </button>
+  <button class="nav-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    FRIENDS
+  </button>
+  <button class="nav-item">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+    PROFILE
+  </button>
+</div>
+
+<script>
+  const winCombos = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let board = Array(9).fill('');
+  let current = 'X';
+  let over = false;
+  let scores = { X: 0, O: 0, D: 0 };
+
+  function play(i) {
+    if (over || board[i]) return;
+    board[i] = current;
+    const cells = document.querySelectorAll('.cell');
+    const span = document.getElementById('c' + i);
+    span.textContent = current;
+    cells[i].classList.add('taken', current === 'X' ? 'x-cell' : 'o-cell');
+    span.style.animation = 'none';
+    void span.offsetWidth;
+    span.style.animation = '';
+
+    const win = checkWin();
+    if (win) {
+      over = true;
+      win.forEach(idx => cells[idx].classList.add('win-cell'));
+      scores[current]++;
+      updateScores();
+      const banner = document.getElementById('resultBanner');
+      banner.textContent = current + ' يفوز! 🏆';
+      banner.className = 'result-banner show result-win-' + current.toLowerCase();
+      document.getElementById('turnMsg').innerHTML = '';
+    } else if (board.every(v => v)) {
+      over = true;
+      scores.D++;
+      updateScores();
+      const banner = document.getElementById('resultBanner');
+      banner.textContent = 'تعادل! 🤝';
+      banner.className = 'result-banner show result-draw';
+      document.getElementById('turnMsg').innerHTML = '';
+    } else {
+      current = current === 'X' ? 'O' : 'X';
+      updateTurn();
+    }
+  }
+
+  function checkWin() {
+    for (const [a, b, c] of winCombos) {
+      if (board[a] && board[a] === board[b] && board[b] === board[c]) return [a, b, c];
+    }
+    return null;
+  }
+
+  function updateTurn() {
+    const cls = current === 'X' ? 'turn-x' : 'turn-o';
+    document.getElementById('turnMsg').innerHTML = 'دور <span class="highlight ' + cls + '">' + current + '</span>';
+  }
+
+  function updateScores() {
+    document.getElementById('scoreX').textContent = 'X: ' + scores.X;
+    document.getElementById('scoreO').textContent = 'O: ' + scores.O;
+    document.getElementById('scoreDraw').textContent = '—: ' + scores.D;
+  }
+
+  function newGame() {
+    board = Array(9).fill('');
+    current = 'X';
+    over = false;
+    document.querySelectorAll('.cell').forEach((cell, i) => {
+      cell.className = 'cell';
+      cell.onclick = () => play(i);
+      document.getElementById('c' + i).textContent = '';
+    });
+    document.getElementById('resultBanner').className = 'result-banner';
+    updateTurn();
+  }
+
+  function resetAll() {
+    scores = { X: 0, O: 0, D: 0 };
+    updateScores();
+    newGame();
+  }
+</script>
+
+</body>
+</html>
